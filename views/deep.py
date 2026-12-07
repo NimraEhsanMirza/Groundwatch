@@ -2,15 +2,15 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from core.ui import OBS, MAP_BG, ZONE_COLORS, graph
-from core.load import header, table
+from core.load import header, table, task_picker
+import pandas as pd
 
 header('🧠 Deep learning & embeddings', 'An LSTM network that reads 12 months of inputs, with a learned embedding for every location')
 metrics, hist, emb, g = table('metrics.csv'), table('lstm_history.csv'), table('embeddings.csv'), table('groundwater.parquet')
-dl = metrics[metrics.Family == 'Deep learning'].set_index('Model')
 
 st.subheader('1 · Architecture')
 graph('''
-  seq  [label="Last 12 months of inputs\\n(rain, rain sums, drought index,\\npopulation, season, time)\\n12 × 8", color="#22d3ee"];
+  seq  [label="Last 12 months of inputs\\n(rain, rain sums, drought index,\\npopulation, season, time\\n+ last month's groundwater*)", color="#22d3ee"];
   cell [label="Grid-box ID\\n(e.g. c050)", color="#fbbf24"];
   emb  [label="Embedding layer\\nID → 8 learned numbers", color="#f472b6", fillcolor="#2a1630"];
   cat  [label="Join\\n12 × 16"];
@@ -25,19 +25,32 @@ st.markdown('''
 - An **embedding** turns each grid box's ID into 8 numbers that the network *learns during training*.
   They capture local character that isn't in the inputs: aquifer type, canal irrigation, soil, pumping habits.
 - Trained with Adam (learning rate 0.002), MSE loss, batch size 256, with early stopping on the last 2 training years.
+- \*In the **next-month forecast** task the LSTM also reads past groundwater and predicts the *change* from last month.
 ''')
 
 st.subheader('2 · Do embeddings help? (ablation test)')
 st.caption('Same LSTM trained twice: once without and once with the embedding layer. Everything else is identical.')
-c = st.columns(3)
-if {'LSTM (no embeddings)', 'LSTM + embeddings'} <= set(dl.index):
-    a, b = dl.loc['LSTM (no embeddings)'], dl.loc['LSTM + embeddings']
-    c[0].metric('Test R² without embeddings', f"{a['Test R2']:.3f}")
-    c[1].metric('Test R² with embeddings', f"{b['Test R2']:.3f}", f"{b['Test R2'] - a['Test R2']:+.3f}")
-    c[2].metric('Error (RMSE) change', f"{b['Test RMSE']:.2f} cm", f"{b['Test RMSE'] - a['Test RMSE']:+.2f} cm",
-                delta_color='inverse')
+dl = metrics[metrics.Family == 'Deep learning']
+rows = []
+for task in dl.Task.unique():
+    d = dl[dl.Task == task].set_index('Model')
+    if {'LSTM (no embeddings)', 'LSTM + embeddings'} <= set(d.index):
+        a, b = d.loc['LSTM (no embeddings)'], d.loc['LSTM + embeddings']
+        rows.append({'Task': task, 'R² without': a['Test R2'], 'R² with': b['Test R2'],
+                     'RMSE without (cm)': a['Test RMSE'], 'RMSE with (cm)': b['Test RMSE'],
+                     'Embeddings helped?': '✅ yes' if b['Test RMSE'] < a['Test RMSE'] else '❌ no'})
+abl = pd.DataFrame(rows)
+st.dataframe(abl.set_index('Task').style.format({c: '{:.3f}' for c in abl.columns if 'R²' in c} |
+                                                 {c: '{:.2f}' for c in abl.columns if 'RMSE' in c}), width='stretch')
+if (abl['Embeddings helped?'] == '❌ no').all():
+    st.warning('**On the real data, embeddings did not improve the LSTM.** Likely reasons: GRACE measures gravity in '
+               '~300 km blocks, so neighbouring 0.5° grid boxes share almost the same signal and there is little '
+               'box-specific information to learn; the extra parameters then mostly add overfitting (see the bigger gap '
+               'between train and validation loss). Embeddings would be more useful with finer local data, e.g. '
+               'observation-well levels or canal-irrigation maps.', icon='🔬')
 
 st.subheader('3 · Training curves')
+hist = hist[hist.task == st.radio('Curves for task', list(hist.task.unique()), horizontal=True)]
 f = px.line(hist.melt(id_vars=['epoch', 'model'], value_vars=['train_loss', 'val_loss'], var_name='set'),
             x='epoch', y='value', color='model', line_dash='set', height=360,
             labels={'value': 'MSE loss (scaled)', 'epoch': 'Epoch'})
@@ -46,7 +59,7 @@ st.plotly_chart(f, width='stretch')
 st.caption('Training stops when the validation loss (dashed) has not improved for 12 epochs; the best epoch is kept.')
 
 st.subheader('4 · What the embeddings learned')
-st.markdown('Each grid box\'s 8 embedding numbers are squeezed to 2 with **PCA** so we can plot them. '
+st.markdown('Embeddings from the drivers-only LSTM. Each grid box\'s 8 embedding numbers are squeezed to 2 with **PCA** so we can plot them. '
             'Boxes that sit close together *behave* alike. **K-means** then groups them into 4 **groundwater zones** '
             '(Zone 1 = fastest decline).')
 colors = ZONE_COLORS

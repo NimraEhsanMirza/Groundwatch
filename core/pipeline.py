@@ -16,6 +16,8 @@ FEATURES = ['rain_mm', 'rain_lag1', 'rain_lag2', 'rain_lag3', 'rain_sum3', 'rain
             'month_sin', 'month_cos', 't_years', 'lat', 'lon']
 SEQ_FEATURES = ['rain_mm', 'rain_sum3', 'rain_sum12', 'rain_anom12', 'log_pop',
                 'month_sin', 'month_cos', 't_years']
+LAG_FEATURES = ['gwsa_lag1', 'gwsa_lag2', 'gwsa_lag3', 'gwsa_lag12']
+FC_FEATURES = FEATURES + LAG_FEATURES          # next-month forecast task
 TARGET = 'gwsa_cm'
 TRAIN_END = '2017-07-01'     # GRACE mission  -> training
 TEST_START = '2018-06-01'    # GRACE-FO       -> testing
@@ -150,6 +152,15 @@ def process(grace, rain, pop):
     trend['km3_yr'] = trend.rate_cm_yr * trend.area_km2 * 1e-5
     trend['pop_2020'] = p[p.year == 2020].set_index('cell_id').pop_density
     return g, inputs, cells, df, trend.reset_index()
+
+
+def add_gwsa_lags(g, df):
+    """Past groundwater for each cell: value 1, 2, 3 and 12 months earlier.
+    Missing GRACE months are bridged by carrying the last value forward for at most 2 months."""
+    piv = g.pivot(index='date', columns='cell_id', values=TARGET).asfreq('MS').ffill(limit=2)
+    lags = pd.concat([piv.shift(k).stack().rename(f'gwsa_lag{k}') for k in (1, 2, 3, 12)], axis=1)
+    out = df.merge(lags.reset_index(), on=['cell_id', 'date'], how='left')
+    return out.dropna(subset=LAG_FEATURES).reset_index(drop=True)
 
 
 # ------------------------------------------------------------------ custom model

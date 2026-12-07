@@ -27,7 +27,7 @@ with t1:
     fig.add_vline(x='2017-07-01', line_dash='dot')
     fig.update_layout(height=430, yaxis_title='cm', legend=dict(orientation='h', y=-0.2))
     st.plotly_chart(fig, width='stretch')
-    s = reg.set_index('Model').loc['SARIMA (time series)']
+    s = reg[(reg.Task == 'Drivers only') & reg.Model.str.startswith('SARIMA')].iloc[0]
     c = st.columns(3)
     c[0].metric('R² on test years', f'{s.R2:.3f}'); c[1].metric('RMSE', f'{s.RMSE:.2f} cm'); c[2].metric('MAE', f'{s.MAE:.2f} cm')
     st.caption('The model only saw data up to June 2017, then forecast 7 years ahead with no new information.')

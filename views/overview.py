@@ -5,7 +5,8 @@ from core.ui import hero, cards, graph, OBS
 
 m, g, trend, metrics, gap = meta(), table('groundwater.parquet'), table('trend.csv'), table('metrics.csv'), table('gap_fill.csv')
 yrs = (g.date.max() - g.date.min()).days / 365.25
-best = metrics.sort_values('Test R2', ascending=False).iloc[0]
+fm = metrics[metrics.Task == 'Next-month forecast'].dropna(subset=['Skill vs persistence (%)'])
+best = fm.sort_values('Skill vs persistence (%)', ascending=False).iloc[0]
 
 hero('Satellite gravity × Machine learning' + (' · practice data' if m['demo'] else ''),
      'Watching Punjab\'s groundwater<br>disappear — from space.',
@@ -16,7 +17,8 @@ c = st.columns(4)
 c[0].metric('Avg decline · cm/yr', f'{trend.rate_cm_yr.mean():.2f}')
 c[1].metric('Water lost per year', f'{-trend.km3_yr.sum():.2f} km³', help='1 km³ = 1 trillion litres')
 c[2].metric(f'Total lost since {g.date.min().year}', f'{-trend.km3_yr.sum() * yrs:.0f} km³')
-c[3].metric('Best model · test R²', f'{best["Test R2"]:.2f}', best.Model, delta_color='off')
+c[3].metric('Best forecast · skill', f'{best["Skill vs persistence (%)"]:+.0f}%', best.Model, delta_color='off',
+            help='How much smaller its error is than simply repeating last month (persistence).')
 
 st.write('')
 b = st.columns(4)
@@ -51,7 +53,7 @@ cards([
 
 st.markdown('### The model line-up')
 cards([
-    {'title': '📏 Baseline', 'text': 'Linear Regression: the simple model everything must beat.'},
+    {'title': '📏 Baselines', 'text': 'Persistence (same as last month) and Linear Regression: what every model must beat.'},
     {'title': '🌲 Machine learning', 'text': 'SVM (RBF kernel), Decision Tree, Random Forest, Gradient Boosting.'},
     {'title': '🧩 Hybrid', 'text': 'Linear trend + Random Forest on what is left over.'},
     {'title': '🧠 Deep learning', 'text': 'LSTM over 12-month sequences, with learned location embeddings.'},

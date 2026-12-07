@@ -36,6 +36,24 @@ def ml_model_names():
     return [f[:-7] for f in sorted(os.listdir(os.path.join(ART, 'models'))) if f.endswith('.joblib')]
 
 
+TASK_KEYS = {'Next-month forecast': 'forecast', 'Drivers only': 'drivers'}
+TASK_HELP = {
+    'Next-month forecast': 'Predict next month\'s groundwater, knowing past groundwater. Judged against '
+                           '"persistence" (simply repeating last month).',
+    'Drivers only': 'Estimate groundwater from rainfall, population, season and location only, without '
+                    'past groundwater. Much harder: shows how much the drivers can explain.',
+}
+
+
+def task_picker():
+    """Switch between the two tasks; the choice is shared across pages."""
+    label = st.segmented_control('Task', list(TASK_KEYS), default=st.session_state.get('task', 'Next-month forecast'),
+                                 key='task_widget', label_visibility='collapsed') or 'Next-month forecast'
+    st.session_state['task'] = label
+    st.caption(TASK_HELP[label])
+    return label, TASK_KEYS[label]
+
+
 def header(title, subtitle=None):
     from core.ui import page_header
     icon, text = title.split(' ', 1)

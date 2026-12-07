@@ -1,11 +1,18 @@
 {
-  "demo": true,
-  "best_model": "LSTM + embeddings",
-  "best_ml_model": "Linear Regression",
-  "n_cells": 75,
+  "demo": false,
+  "best_model": {
+    "Next-month forecast": "Hybrid Trend + RF",
+    "Drivers only": "Gradient Boosting"
+  },
+  "best_ml_model": "Gradient Boosting",
+  "n_cells": 107,
   "start": "2002-04-01",
-  "end": "2024-09-01",
-  "trained_at": "2026-12-05 23:20",
+  "end": "2024-10-01",
+  "trained_at": "2026-12-07 14:38",
   "train_end": "2017-07-01",
-  "test_start": "2018-06-01"
+  "test_start": "2018-06-01",
+  "tasks": [
+    "Next-month forecast",
+    "Drivers only"
+  ]
 }

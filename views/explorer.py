@@ -3,10 +3,10 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from core.ui import OBS, MAP_BG, ZONE_COLORS, graph
-from core.load import header, table
+from core.load import header, table, task_picker
 
 header('📍 Explore a location', 'Pick a grid box to see its groundwater history and how each model predicted it')
-g, trend, preds, inputs, emb = (table('groundwater.parquet'), table('trend.csv'), table('test_predictions.parquet'),
+g, trend, preds, inputs, emb = (table('groundwater.parquet'), table('trend.csv'), None,
                                 table('inputs.parquet'), table('embeddings.csv'))
 t = trend.set_index('cell_id').join(emb.set_index('cell_id')[['zone']])
 cells = list(t.sort_values('rate_cm_yr').index)
@@ -20,9 +20,11 @@ k[1].metric('Latest anomaly', f'{gc.gwsa_cm.dropna().iloc[-1]:.1f} cm')
 k[2].metric('People per km² (2020)', f"{t.loc[cell, 'pop_2020']:,.0f}")
 k[3].metric('Zone (embeddings)', t.loc[cell, 'zone'])
 
+label, key = task_picker()
+preds = table(f'test_predictions_{key}.parquet')
 models = [c for c in preds.columns if c not in ('cell_id', 'date', 'observed')]
 show = st.multiselect('Overlay model predictions for the test years', models,
-                      default=[m for m in ['LSTM + embeddings', 'Random Forest'] if m in models])
+                      default=[m for m in (['Hybrid Trend + RF', 'Persistence (last month)'] if key == 'forecast' else ['Gradient Boosting', 'Linear Regression']) if m in models])
 fig = go.Figure()
 fig.add_scatter(x=gc.index, y=gc.gwsa_cm, name='Observed (GRACE)', line=dict(color=OBS, width=2))
 s = gc.gwsa_cm.dropna(); x = (s.index - s.index[0]).days / 365.25
