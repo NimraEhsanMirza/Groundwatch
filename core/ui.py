@@ -47,9 +47,11 @@ h2, h3 { color: #f1f5f9 !important; }
   border: 1px solid #1e293b; border-radius: 16px; padding: 16px 18px; transition: transform .2s, border-color .2s;
   box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 [data-testid="stMetric"]:hover { transform: translateY(-3px); border-color: rgba(34,211,238,.5); }
-[data-testid="stMetricLabel"] p { color: #94a3b8 !important; font-size: .82rem !important; text-transform: uppercase;
-  letter-spacing: .06em; font-weight: 600; }
-[data-testid="stMetricValue"] { color: #f8fafc; font-weight: 700; }
+[data-testid="stMetricLabel"] p { color: #94a3b8 !important; font-size: .74rem !important; text-transform: uppercase;
+  letter-spacing: .04em; font-weight: 600; white-space: normal !important; overflow: visible !important; line-height: 1.3; }
+[data-testid="stMetricLabel"] > div { overflow: visible !important; }
+[data-testid="stMetricValue"] { color: #f8fafc; font-weight: 700; font-size: clamp(1.4rem, 2.3vw, 2.2rem) !important; }
+[data-testid="stMetricValue"] > div { overflow: visible !important; text-overflow: clip !important; white-space: nowrap; }
 
 /* charts, tables, inputs */
 [data-testid="stPlotlyChart"], [data-testid="stGraphVizChart"] { background: rgba(15,23,42,.55); border: 1px solid #1e293b;
