@@ -68,9 +68,9 @@ h2, h3 { color: #f1f5f9 !important; }
 /* custom blocks */
 .gw-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 44px 44px 70px; margin-bottom: 22px;
   background: linear-gradient(135deg, #0e2a47 0%, #13254a 45%, #2a1f5c 100%); border: 1px solid #1f3b63; }
-.gw-hero h1 { font-size: 2.9rem; font-weight: 800; margin: 6px 0 10px; line-height: 1.1;
+.gw-hero h1 { padding-right: 190px; font-size: 2.9rem; font-weight: 800; margin: 6px 0 10px; line-height: 1.1;
   background: linear-gradient(90deg, #e0f2fe, #22d3ee 55%, #a78bfa); -webkit-background-clip: text; color: transparent; }
-.gw-hero p { color: #cbd5e1; font-size: 1.08rem; max-width: 720px; margin: 0; }
+.gw-hero p { padding-right: 190px; color: #cbd5e1; font-size: 1.08rem; max-width: 720px; margin: 0; }
 .gw-eyebrow { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
   color: #22d3ee; background: rgba(34,211,238,.12); border: 1px solid rgba(34,211,238,.3); padding: 4px 10px; border-radius: 999px; }
 .gw-waves { position: absolute; left: 0; bottom: 0; width: 200%; height: 70px; animation: wave 14s linear infinite; opacity: .55; }
@@ -96,6 +96,7 @@ h2, h3 { color: #f1f5f9 !important; }
 .gw-card .tag { display: inline-block; margin: 8px 4px 0 0; font-size: .72rem; padding: 2px 8px; border-radius: 999px;
   background: rgba(148,163,184,.12); color: #cbd5e1; }
 .gw-footer { color: #64748b; font-size: .8rem; text-align: center; margin-top: 40px; padding-top: 16px; border-top: 1px solid #1e293b; }
+@media (max-width: 900px) { .gw-orbit { display: none; } .gw-hero h1, .gw-hero p { padding-right: 0; } }
 </style>
 """
 
