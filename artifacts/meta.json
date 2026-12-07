@@ -1,0 +1,11 @@
+{
+  "demo": true,
+  "best_model": "LSTM + embeddings",
+  "best_ml_model": "Linear Regression",
+  "n_cells": 75,
+  "start": "2002-04-01",
+  "end": "2024-09-01",
+  "trained_at": "2026-12-05 23:20",
+  "train_end": "2017-07-01",
+  "test_start": "2018-06-01"
+}
