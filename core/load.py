@@ -13,13 +13,22 @@ def exists():
     return os.path.exists(os.path.join(ART, 'meta.json'))
 
 
+def _stamp(path):
+    """File modification time: cached results refresh automatically when train.py writes new ones."""
+    return os.path.getmtime(path) if os.path.exists(path) else 0
+
+
 @st.cache_data
-def meta():
+def _meta(stamp):
     return json.load(open(os.path.join(ART, 'meta.json')))
 
 
+def meta():
+    return _meta(_stamp(os.path.join(ART, 'meta.json')))
+
+
 @st.cache_data
-def table(name):
+def _table(name, stamp):
     path = os.path.join(ART, name)
     df = pd.read_parquet(path) if name.endswith('.parquet') else pd.read_csv(path)
     if 'date' in df.columns:
@@ -27,9 +36,17 @@ def table(name):
     return df
 
 
+def table(name):
+    return _table(name, _stamp(os.path.join(ART, name)))
+
+
 @st.cache_resource
-def model(name):
+def _model(name, stamp):
     return joblib.load(os.path.join(ART, 'models', f'{name}.joblib'))
+
+
+def model(name):
+    return _model(name, _stamp(os.path.join(ART, 'models', f'{name}.joblib')))
 
 
 def ml_model_names():
